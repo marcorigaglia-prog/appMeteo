@@ -10,7 +10,7 @@ LON = float(os.getenv("LON", "15.2000"))
 CITTA = os.getenv("CITTA", "Riposto")
 SOGLIA_PIOGGIA = int(os.getenv("SOGLIA_PIOGGIA", "50"))   # % probabilità
 SOGLIA_VENTO = int(os.getenv("SOGLIA_VENTO", "40"))       # km/h raffiche
-ORE = int(os.getenv("ORE", "12"))                         # finestra di controllo
+ORE = int(os.getenv("ORE", "6"))                         # finestra di controllo
 NTFY_TOPIC = os.getenv("NTFY_TOPIC")
 STATO = Path("stato.json")  # ultima situazione registrata
 
