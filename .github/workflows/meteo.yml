@@ -2,8 +2,11 @@ name: Controllo meteo
 
 on:
   schedule:
-    - cron: "0 5 * * *"   # ogni giorno alle 05:00 UTC (6:00/7:00 in Italia)
+    - cron: "0 * * * *"   # ogni ora, al minuto 0
   workflow_dispatch:       # permette di avviarlo a mano
+
+permissions:
+  contents: write          # serve per salvare il file di stato
 
 jobs:
   meteo:
@@ -21,4 +24,10 @@ jobs:
           LAT: "37.7333"
           LON: "15.2000"
           SOGLIA_PIOGGIA: "60"
-          SOGLIA_VENTO: "30"
+          SOGLIA_VENTO: "40"
+      - name: Salva stato
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add stato.json
+          git diff --cached --quiet || (git commit -m "Aggiorna stato meteo" && git push)
