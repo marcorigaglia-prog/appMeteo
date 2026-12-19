@@ -8,7 +8,7 @@ import requests
 LAT = float(os.getenv("LAT", "37.7333"))    # Riposto (CT) di default
 LON = float(os.getenv("LON", "15.2000"))
 CITTA = os.getenv("CITTA", "Riposto")
-SOGLIA_PIOGGIA = int(os.getenv("SOGLIA_PIOGGIA", "60"))   # % probabilità
+SOGLIA_PIOGGIA = int(os.getenv("SOGLIA_PIOGGIA", "50"))   # % probabilità
 SOGLIA_VENTO = int(os.getenv("SOGLIA_VENTO", "40"))       # km/h raffiche
 ORE = int(os.getenv("ORE", "12"))                         # finestra di controllo
 NTFY_TOPIC = os.getenv("NTFY_TOPIC")
