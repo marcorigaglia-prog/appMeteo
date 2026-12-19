@@ -23,6 +23,7 @@ jobs:
           CITTA: Riposto
           LAT: "37.7333"
           LON: "15.2000"
+          ORE: "6"
           SOGLIA_PIOGGIA: "60"
           SOGLIA_VENTO: "40"
       - name: Salva stato
