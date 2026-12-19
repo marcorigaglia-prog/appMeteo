@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Meteo Riposto</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#eef3f5;--ink:#12303b;--mute:#5b7480;--rain:#2b6cb0;--wind:#a85a08;--line:#cfdbe0;--card:#fff;--hot:#fde9d2}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1c22;--ink:#e6f0f3;--mute:#8aa3ae;--rain:#6aaef0;--wind:#f0a24d;--line:#24404b;--card:#142830;--hot:#3a2a14}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:2rem;margin:0;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:2px 0 20px}
+.now{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.now div{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.now b{display:block;font-size:1.9rem;line-height:1.1}
+.now span{color:var(--mute);font-size:.9rem}
+.now .on{background:var(--hot);border-color:var(--wind)}
+.chart{display:flex;gap:2px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 8px}
+.h{flex:0 0 38px;text-align:center;font-size:.8rem}
+.t{color:var(--mute)}
+.bar{height:110px;display:flex;align-items:flex-end;margin:4px 6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;width:100%;background:var(--rain);opacity:.45}
+.h.r .bar i{opacity:1}
+.w{padding:2px 0;border-radius:3px;margin-top:2px}
+.h.v .w{background:var(--hot);color:var(--wind);font-weight:700}
+.leg{color:var(--mute);font-size:.85rem;margin-top:10px}
+#msg{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Riposto</h1>
+  <p class="sub" id="upd">Carico le previsioni…</p>
+  <div class="now" id="now"></div>
+  <div class="chart" id="chart"></div>
+  <p class="leg">Barre: probabilità di pioggia (%), sotto la barra il valore. Numero in basso: raffiche di vento in km/h. Pioggia e vento evidenziati superano le soglie degli avvisi (<span id="th"></span>).</p>
+  <p id="msg"></p>
+</main>
+<script>
+const LAT = 37.7333, LON = 15.2, SOGLIA_P = 60, SOGLIA_V = 40, ORE = 12;
+document.getElementById("th").textContent = SOGLIA_P + "% e " + SOGLIA_V + " km/h";
+
+const url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+  "&hourly=temperature_2m,precipitation_probability,wind_gusts_10m&forecast_hours=24&timezone=auto";
+
+fetch(url).then(r => r.json()).then(d => {
+  const h = d.hourly;
+  const rain = h.precipitation_probability, gust = h.wind_gusts_10m, temp = h.temperature_2m;
+  const maxR = Math.max(...rain.slice(0, ORE)), maxV = Math.max(...gust.slice(0, ORE));
+  document.getElementById("now").innerHTML =
+    "<div><b>" + Math.round(temp[0]) + "°</b><span>Temperatura ora</span></div>" +
+    "<div class='" + (maxR >= SOGLIA_P ? "on" : "") + "'><b>" + Math.round(maxR) + "%</b><span>Pioggia, prossime " + ORE + " ore</span></div>" +
+    "<div class='" + (maxV >= SOGLIA_V ? "on" : "") + "'><b>" + Math.round(maxV) + " km/h</b><span>Raffiche, prossime " + ORE + " ore</span></div>";
+
+  document.getElementById("chart").innerHTML = h.time.map((t, i) =>
+    "<div class='h" + (rain[i] >= SOGLIA_P ? " r" : "") + (gust[i] >= SOGLIA_V ? " v" : "") + "'>" +
+    "<div class='t'>" + t.slice(11, 13) + "</div>" +
+    "<div class='bar'><i style='height:" + rain[i] + "%'></i></div>" +
+    "<div>" + Math.round(rain[i]) + "</div>" +
+    "<div class='w'>" + Math.round(gust[i]) + "</div></div>").join("");
+
+  const n = new Date();
+  document.getElementById("upd").textContent = "Prossime 24 ore, aggiornato alle " +
+    n.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"});
+}).catch(() => {
+  document.getElementById("upd").textContent = "Previsioni non disponibili";
+  document.getElementById("msg").textContent = "Non sono riuscito a leggere i dati meteo. Ricarica la pagina tra qualche minuto.";
+});
+</script>
+</body>
+</html>
