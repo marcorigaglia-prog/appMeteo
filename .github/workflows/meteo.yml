@@ -1,0 +1,24 @@
+name: Controllo meteo
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # ogni giorno alle 05:00 UTC (6:00/7:00 in Italia)
+  workflow_dispatch:       # permette di avviarlo a mano
+
+jobs:
+  meteo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python meteo.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          CITTA: Riposto
+          LAT: "37.7333"
+          LON: "15.2000"
+          SOGLIA_PIOGGIA: "60"
+          SOGLIA_VENTO: "40"
